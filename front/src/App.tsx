@@ -597,8 +597,8 @@ function DashboardView({
           <strong>{indicators?.activeAlerts ?? "—"}</strong>
           <small>
             {indicators?.activeAlerts === 0
-              ? "Sin inconsistencias"
-              : "Requieren atención"}
+              ? "Sin inconsistencias ni urgencias"
+              : "Inconsistencias y tareas críticas"}
           </small>
         </article>
       </div>

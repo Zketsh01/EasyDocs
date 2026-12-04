@@ -39,20 +39,17 @@ export class ServicioTrazabilidad {
       new MatrizRURS().construir(proyecto),
       new MatrizRSCP().construir(proyecto),
     ];
-    const alertas = matrices.flatMap((matriz) => this.alertasDeMatriz(matriz));
 
-    const matrizRequisitoPrueba = this.matrizUsuarioPrueba(proyecto);
-    return [
-      ...alertas,
-      ...this.alertasDeMatriz(matrizRequisitoPrueba),
-    ].filter(
-      (alerta, index, todas) =>
-        todas.findIndex(
-          (otra) =>
-            otra.tipo === alerta.tipo &&
-            otra.codigoElemento === alerta.codigoElemento,
-        ) === index,
-    );
+    return matrices
+      .flatMap((matriz) => this.alertasDeMatriz(matriz))
+      .filter(
+        (alerta, index, todas) =>
+          todas.findIndex(
+            (otra) =>
+              otra.tipo === alerta.tipo &&
+              otra.codigoElemento === alerta.codigoElemento,
+          ) === index,
+      );
   }
 
   obtenerTrazabilidadProyecto(idProyecto: string, tipo?: "RURS" | "RSCP") {

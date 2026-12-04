@@ -116,8 +116,10 @@ export class DashboardFacade {
   }
 }
 
+const servicioTareasCompartido = new ServicioTareas(tasks);
+
 export const dashboardFacade = new DashboardFacade(
   new ServicioMetricas(),
-  new ServicioAlertas(new ServicioTrazabilidad()),
-  new ServicioTareas(tasks),
+  new ServicioAlertas(new ServicioTrazabilidad(), servicioTareasCompartido),
+  servicioTareasCompartido,
 );
