@@ -23,11 +23,21 @@ export class Proyecto {
   }
 
   asignarRoles(idUsuario: string, idsRoles: string[]): Participacion {
+    const rolesUnicos = [...new Set(idsRoles)];
+    const existente = this.participaciones.find(
+      (participacion) => participacion.usuarioId === idUsuario,
+    );
+
+    if (existente) {
+      existente.actualizarRoles(rolesUnicos);
+      return existente;
+    }
+
     const participacion = new Participacion(
       randomUUID(),
       this.id,
       idUsuario,
-      [...idsRoles],
+      rolesUnicos,
     );
     this.participaciones.push(participacion);
     return participacion;

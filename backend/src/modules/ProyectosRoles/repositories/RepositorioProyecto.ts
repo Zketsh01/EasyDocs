@@ -1,10 +1,15 @@
-import { projects } from "../../../data/DatosMock";
+import {
+  guardarEstadoJson,
+  projects,
+  roles,
+  usuarios,
+} from "../../../data/DatosMock";
 import { Proyecto } from "../../../shared/models/Proyecto";
 import { Participacion } from "../models/Participacion";
+import { Rol } from "../models/Rol";
+import { Usuario } from "../models/Usuario";
 
 export class RepositorioProyecto {
-  private readonly participaciones: Participacion[] = [];
-
   listarProyectos(): Proyecto[] {
     return [...projects];
   }
@@ -23,19 +28,38 @@ export class RepositorioProyecto {
       projects[index] = proyecto;
     }
 
+    guardarEstadoJson();
     return proyecto;
   }
 
   guardarParticipacion(participacion: Participacion): Participacion {
-    this.participaciones.push(participacion);
+    guardarEstadoJson();
     return participacion;
   }
 
   listarParticipaciones(proyectoId?: string): Participacion[] {
-    return this.participaciones.filter(
-      (participacion) =>
-        proyectoId === undefined || participacion.proyectoId === proyectoId,
-    );
+    if (proyectoId !== undefined) {
+      const proyecto = this.obtenerProyecto(proyectoId);
+      return proyecto ? proyecto.getParticipaciones() : [];
+    }
+
+    return projects.flatMap((proyecto) => proyecto.getParticipaciones());
+  }
+
+  listarUsuarios(): Usuario[] {
+    return [...usuarios];
+  }
+
+  obtenerUsuario(id: string): Usuario | undefined {
+    return usuarios.find((usuario) => usuario.getId() === id);
+  }
+
+  listarRoles(): Rol[] {
+    return [...roles];
+  }
+
+  obtenerRol(id: string): Rol | undefined {
+    return roles.find((rol) => rol.getId() === id);
   }
 }
 

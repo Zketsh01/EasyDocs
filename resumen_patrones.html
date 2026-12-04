@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Resumen Técnico: Patrones y Arquitectura - EasyDocs</title>
+<style>
+    @page {
+        size: letter;
+        margin: 1.8cm 2cm;
+    }
+    body {
+        font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+        font-size: 10.5pt;
+        line-height: 1.5;
+        color: #1e293b;
+        background-color: #ffffff;
+        margin: 0;
+        padding: 0;
+    }
+    .header {
+        border-bottom: 2.5px solid #1b365d;
+        padding-bottom: 12px;
+        margin-bottom: 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+    }
+    .header h1 {
+        font-size: 19pt;
+        color: #1b365d;
+        margin: 0 0 4px 0;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+    }
+    .header .subtitle {
+        font-size: 11pt;
+        color: #64748b;
+        font-weight: 500;
+        margin: 0;
+    }
+    .header .tag {
+        font-size: 9pt;
+        font-weight: bold;
+        background-color: #e2e8f0;
+        color: #334155;
+        padding: 4px 10px;
+        border-radius: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    h2 {
+        font-size: 12.5pt;
+        color: #1b365d;
+        border-left: 4px solid #2563eb;
+        padding-left: 10px;
+        margin-top: 20px;
+        margin-bottom: 10px;
+        font-weight: 700;
+    }
+    p {
+        margin: 0 0 10px 0;
+        text-align: justify;
+    }
+    .card {
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 12px 14px;
+        margin-bottom: 14px;
+    }
+    .card strong {
+        color: #0f172a;
+    }
+    ul {
+        margin: 6px 0 12px 0;
+        padding-left: 20px;
+    }
+    li {
+        margin-bottom: 6px;
+    }
+    .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+    .metric-box {
+        background-color: #f1f5f9;
+        border-left: 3.5px solid #0284c7;
+        padding: 10px 12px;
+        border-radius: 0 6px 6px 0;
+    }
+    .metric-title {
+        font-size: 10pt;
+        font-weight: 700;
+        color: #0369a1;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .badge {
+        display: inline-block;
+        font-size: 8pt;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 3px;
+        margin-right: 5px;
+    }
+    .badge-blue { background-color: #dbeafe; color: #1e40af; }
+    .badge-green { background-color: #dcfce7; color: #166534; }
+    .badge-purple { background-color: #f3e8ff; color: #6b21a8; }
+    .footer {
+        margin-top: 30px;
+        border-top: 1px solid #e2e8f0;
+        padding-top: 8px;
+        font-size: 8.5pt;
+        color: #94a3b8;
+        text-align: center;
+    }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <div>
+        <h1>Guía de Defensa: Patrones y Arquitectura</h1>
+        <div class="subtitle">Diseño de Software — Proyecto EasyDocs (Unidad 2)</div>
+    </div>
+    <div class="tag">Preparación de Evaluación</div>
+</div>
+
+<h2>1. ¿Por qué se utilizó Facade en el Módulo 2?</h2>
+<div class="card">
+    <p><strong>Propósito Central:</strong> Ocultar la complejidad interna del subsistema y proveer un <strong>único punto de entrada simplificado</strong> para los clientes (controladores y vistas).</p>
+    <p style="margin-bottom: 0;"><strong>En EasyDocs:</strong> La clase <code>DashboardFacade</code> coordina internamente tres servicios autónomos (<code>ServicioMetricas</code>, <code>ServicioAlertas</code> y <code>ServicioTareas</code>). La capa de presentación solo invoca un método (<code>obtenerResumenDashboard()</code>) sin necesidad de instanciar ni sincronizar manualmente cada servicio por separado.</p>
+</div>
+
+<h2>2. ¿Qué otros patrones se podrían utilizar en el Módulo 2?</h2>
+<ul>
+    <li><strong>Observer (Comportamiento):</strong> Si el dashboard debiera actualizar sus métricas y estado en <em>tiempo real</em> cada vez que se crea o completa una tarea, los servicios notificarían automáticamente a los suscriptores.</li>
+    <li><strong>Mediator (Comportamiento):</strong> Si los tres servicios internos (métricas, alertas y tareas) requirieran una comunicación bidireccional compleja entre sí, el mediador centralizaría dicha interacción evitando dependencias cruzadas.</li>
+    <li><strong>Composite (Estructural):</strong> Si las métricas e indicadores de avance del proyecto estuviesen organizados en forma de árbol jerárquico (indicadores simples agrupados dentro de indicadores compuestos generales).</li>
+</ul>
+
+<h2>3. Resumen Rápido de Patrones de Diseño (Para Preguntas)</h2>
+<div class="grid">
+    <div class="card" style="margin-bottom: 0;">
+        <p><span class="badge badge-blue">Creacional</span><strong>Factory Method (M3 / M1)</strong></p>
+        <p style="font-size: 9.5pt; margin: 0;">Delega la instanciación de artefactos (<code>RU</code>, <code>RS</code>, <code>CasoPrueba</code>) a subclases o métodos de fábrica, evitando acoplar el código a clases concretas.</p>
+        
+        <p style="margin-top: 8px; margin-bottom: 0;"><span class="badge badge-blue">Creacional</span><strong>Singleton</strong></p>
+        <p style="font-size: 9.5pt; margin: 0;">Garantiza una única instancia de una clase con acceso global (usado comúnmente en pools de conexión o repositorios mock).</p>
+    </div>
+    <div class="card" style="margin-bottom: 0;">
+        <p><span class="badge badge-green">Estructural</span><strong>Facade (M2)</strong></p>
+        <p style="font-size: 9.5pt; margin: 0;">Ofrece una interfaz unificada de alto nivel para interactuar con un conjunto de clases de un subsistema.</p>
+        
+        <p style="margin-top: 8px; margin-bottom: 0;"><span class="badge badge-green">Estructural</span><strong>Adapter</strong></p>
+        <p style="font-size: 9.5pt; margin: 0;">Convierte la interfaz de una clase en otra compatible con lo que espera el cliente (ideal para integrar SSO Utalca o APIs externas).</p>
+    </div>
+</div>
+<div class="card" style="margin-top: 10px;">
+    <p><span class="badge badge-purple">Comportamiento</span><strong>Strategy (M4 - Trazabilidad y Consistencia)</strong></p>
+    <p style="font-size: 9.5pt; margin-bottom: 6px;">Encapsula algoritmos intercambiables en clases independientes (<code>MatrizRURS</code>, <code>MatrizRSCP</code>), permitiendo alternar la lógica de análisis en caliente con <code>cambiarEstrategia()</code>.</p>
+    
+    <p style="margin-top: 8px; margin-bottom: 0;"><span class="badge badge-purple">Comportamiento</span><strong>Observer (M6 - Bitácora y Versionado)</strong></p>
+    <p style="font-size: 9.5pt; margin: 0;">Define una suscripción 1-a-muchos: cuando un elemento cambia, la bitácora es notificada automáticamente para registrar el historial sin sobreescribir datos.</p>
+</div>
+
+<h2>4. Métricas de Calidad de Software y Modularidad</h2>
+<div class="grid">
+    <div class="metric-box">
+        <div class="metric-title">Cohesión: ALTA (Deseable)</div>
+        <p style="font-size: 9.5pt; margin: 0;">Cada clase realiza una tarea única y bien delimitada. <code>ServicioMetricas</code> únicamente realiza cómputos cuantitativos; <code>ServicioAlertas</code> solo evalúa inconsistencias.</p>
+    </div>
+    <div class="metric-box">
+        <div class="metric-title">Acoplamiento: BAJO (Deseable)</div>
+        <p style="font-size: 9.5pt; margin: 0;">El cliente no conoce las clases internas del backend, interactúa exclusivamente mediante la fachada. Modificaciones internas no rompen el frontend.</p>
+    </div>
+    <div class="metric-box">
+        <div class="metric-title">Fan-in (Entradas)</div>
+        <p style="font-size: 9.5pt; margin: 0;">Cantidad de componentes que llaman a esta clase. <code>DashboardFacade</code> presenta <strong>alto Fan-in</strong> debido a que múltiples vistas reutilizan el resumen.</p>
+    </div>
+    <div class="metric-box">
+        <div class="metric-title">Fan-out (Salidas)</div>
+        <p style="font-size: 9.5pt; margin: 0;">Cantidad de componentes que esta clase llama. La Fachada absorbe el <strong>Fan-out</strong> hacia sus 3 subsistemas, blindando al resto del sistema de esa dispersión.</p>
+    </div>
+</div>
+
+<div class="footer">
+    Documento de síntesis conceptual preparado para defensa oral y evaluación técnica — Proyecto EasyDocs 2026
+</div>
+
+</body>
+</html>

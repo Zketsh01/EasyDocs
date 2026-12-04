@@ -43,6 +43,8 @@ export abstract class ElementoProyecto {
       category: this.getCategoria(),
       description: this.descripcion,
       type: "Funcional",
+      elementType: this.getTipo(),
+      vigente: this.vigente,
     };
   }
 }

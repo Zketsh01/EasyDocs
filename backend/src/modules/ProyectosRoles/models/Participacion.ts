@@ -3,6 +3,10 @@ export class Participacion {
     public readonly id: string,
     public readonly proyectoId: string,
     public readonly usuarioId: string,
-    public readonly idsRoles: string[],
+    public idsRoles: string[],
   ) {}
+
+  actualizarRoles(idsRoles: string[]): void {
+    this.idsRoles = [...idsRoles];
+  }
 }

@@ -5,6 +5,24 @@ export interface Project {
   status: string;
 }
 
+export interface UserCatalog {
+  id: string;
+  nombre: string;
+  correo: string;
+}
+
+export interface RoleCatalog {
+  id: string;
+  nombre: string;
+}
+
+export interface ProjectMember {
+  id: string;
+  proyectoId: string;
+  usuario: UserCatalog;
+  roles: RoleCatalog[];
+}
+
 export interface Task {
   id: string;
   projectId: string;
@@ -32,6 +50,8 @@ export interface Dashboard {
   pendingTasks: Task[];
 }
 
+export type ElementTypeCode = "RU" | "RS" | "MOD" | "CP" | "TU" | "INC";
+
 export interface ProjectElement {
   id: string;
   projectId: string;
@@ -40,6 +60,8 @@ export interface ProjectElement {
   category: string;
   description: string;
   type: string;
+  elementType: ElementTypeCode;
+  vigente: boolean;
 }
 
 export interface TraceMatrix {
@@ -54,6 +76,18 @@ export interface Alert {
   type: string;
   message: string;
   elementCode: string;
+}
+
+export interface AuditEntry {
+  id: string;
+  elementoId: string;
+  tipoElemento: string;
+  autor: string;
+  fecha: string;
+  version: number;
+  vigente: boolean;
+  descripcionCambio: string;
+  proyectoId: string | null;
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -80,15 +114,46 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  // M1 — Proyectos y Roles
   getProjects: () => request<Project[]>("/api/alumno/proyectos"),
-  getDashboard: () => request<Dashboard>("/api/alumno/dashboard"),
+  createProject: (input: { nombre: string; descripcion: string; autor?: string }) =>
+    request<Project>("/api/alumno/proyectos", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  getUsers: () => request<UserCatalog[]>("/api/alumno/usuarios"),
+  getRoles: () => request<RoleCatalog[]>("/api/alumno/roles"),
+  getProjectTeam: (projectId: string) =>
+    request<ProjectMember[]>(
+      `/api/alumno/proyectos/${encodeURIComponent(projectId)}/roles`,
+    ),
+  assignRoles: (
+    projectId: string,
+    input: { idUsuario: string; idsRoles: string[]; autor?: string },
+  ) =>
+    request<ProjectMember[]>(
+      `/api/alumno/proyectos/${encodeURIComponent(projectId)}/roles`,
+      {
+        method: "POST",
+        body: JSON.stringify(input),
+      },
+    ),
+
+  // M2 — Monitoreo y Tareas
+  getDashboard: (projectId: string) =>
+    request<Dashboard>(
+      `/api/alumno/dashboard?proyectoId=${encodeURIComponent(projectId)}`,
+    ),
   getTasks: (projectId: string) =>
-    request<Task[]>(`/api/alumno/tareas?proyectoId=${encodeURIComponent(projectId)}`),
+    request<Task[]>(
+      `/api/alumno/tareas?proyectoId=${encodeURIComponent(projectId)}`,
+    ),
   createTask: (input: {
     proyectoId: string;
     titulo: string;
     rolAsignado: string;
     fechaLimite: string;
+    autor?: string;
   }) =>
     request<Task>("/api/alumno/tareas", {
       method: "POST",
@@ -98,12 +163,77 @@ export const api = {
     request<Task>(`/api/alumno/tareas/${encodeURIComponent(taskId)}/completar`, {
       method: "PATCH",
     }),
-  getElements: (projectId: string) =>
-    request<ProjectElement[]>(`/api/proyectos/${encodeURIComponent(projectId)}/elementos`),
+
+  // M3 — Administración de Elementos (Factory Method)
+  getElements: (projectId: string, includeInactive = false) =>
+    request<ProjectElement[]>(
+      `/api/proyectos/${encodeURIComponent(projectId)}/elementos${
+        includeInactive ? "?incluirInactivos=true" : ""
+      }`,
+    ),
+  createElement: (
+    projectId: string,
+    input: {
+      tipo: ElementTypeCode;
+      nombre: string;
+      descripcion: string;
+      autor?: string;
+    },
+  ) =>
+    request<ProjectElement>(
+      `/api/proyectos/${encodeURIComponent(projectId)}/elementos`,
+      {
+        method: "POST",
+        body: JSON.stringify(input),
+      },
+    ),
+  editElement: (
+    elementId: string,
+    input: { nombre: string; descripcion: string; autor?: string },
+  ) =>
+    request<ProjectElement>(`/api/elementos/${encodeURIComponent(elementId)}`, {
+      method: "PUT",
+      body: JSON.stringify(input),
+    }),
+  deactivateElement: (elementId: string, autor?: string) =>
+    request<ProjectElement>(
+      `/api/elementos/${encodeURIComponent(elementId)}/desactivar`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ autor }),
+      },
+    ),
+
+  // M4 — Trazabilidad y Consistencia (Strategy)
   getTraceability: (projectId: string, type: "RURS" | "RSCP") =>
     request<TraceMatrix>(
       `/api/proyectos/${encodeURIComponent(projectId)}/trazabilidad?tipo=${type}`,
     ),
+  toggleTraceLink: (
+    projectId: string,
+    input: {
+      tipo: "RURS" | "RSCP";
+      origen: string;
+      destino: string;
+      activo: boolean;
+      autor?: string;
+    },
+  ) =>
+    request<{ matrix: TraceMatrix; alerts: Alert[] }>(
+      `/api/proyectos/${encodeURIComponent(projectId)}/trazabilidad/vinculo`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(input),
+      },
+    ),
   getAlerts: (projectId: string) =>
     request<Alert[]>(`/api/proyectos/${encodeURIComponent(projectId)}/alertas`),
+
+  // M6 — Bitácora y Versionado (Observer)
+  getAuditLog: (projectId: string, elementoId?: string) =>
+    request<AuditEntry[]>(
+      `/api/proyectos/${encodeURIComponent(projectId)}/bitacora${
+        elementoId ? `?elementoId=${encodeURIComponent(elementoId)}` : ""
+      }`,
+    ),
 };
